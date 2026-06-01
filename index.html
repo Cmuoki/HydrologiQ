@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HydrologiQ – Smart Water Monitor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body>
+
+  <!-- ═══ SPLASH SCREEN ═══ -->
+  <div class="splash" id="splash">
+    <div class="splash-content">
+      <div class="splash-logo-icon">
+        <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="40" cy="40" r="38" stroke="#00d4ff" stroke-width="1" stroke-opacity="0.3"/>
+          <circle cx="40" cy="40" r="30" stroke="#00d4ff" stroke-width="0.5" stroke-opacity="0.2"/>
+          <path d="M40 8 C40 8 16 34 16 50 A24 24 0 0 0 64 50 C64 34 40 8 40 8Z" fill="url(#splashDrop)" stroke="#00d4ff" stroke-width="2"/>
+          <path d="M40 22 C40 22 24 38 24 50 A16 16 0 0 0 56 50 C56 38 40 22 40 22Z" fill="rgba(0,212,255,0.15)"/>
+          <line x1="40" y1="8" x2="40" y2="2" stroke="#00d4ff" stroke-width="1.5" stroke-opacity="0.6"/>
+          <circle cx="40" cy="2" r="2" fill="#00d4ff" fill-opacity="0.8"/>
+          <line x1="16" y1="50" x2="8" y2="50" stroke="#00d4ff" stroke-width="1.5" stroke-opacity="0.6"/>
+          <circle cx="8" cy="50" r="2" fill="#00d4ff" fill-opacity="0.8"/>
+          <line x1="64" y1="50" x2="72" y2="50" stroke="#00d4ff" stroke-width="1.5" stroke-opacity="0.6"/>
+          <circle cx="72" cy="50" r="2" fill="#00d4ff" fill-opacity="0.8"/>
+          <defs>
+            <linearGradient id="splashDrop" x1="40" y1="8" x2="40" y2="74" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#00d4ff" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#0047ff" stop-opacity="0.7"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="splash-title">HydrologiQ</div>
+      <div class="splash-sub">SMART WATER MONITORING SYSTEM</div>
+      <div class="splash-loader"><div class="splash-loader-fill"></div></div>
+      <div class="splash-status" id="splashStatus">Initializing system...</div>
+    </div>
+  </div>
+
+  <!-- ═══ ADMIN PANEL OVERLAY ═══ -->
+  <div class="admin-overlay" id="adminOverlay" onclick="closeAdminIfOutside(event)">
+    <div class="admin-panel" id="adminPanel">
+
+      <!-- Admin Header -->
+      <div class="admin-header">
+        <div class="admin-title">
+          <span class="admin-icon">⚙</span>
+          <div>
+            <div class="admin-name">Admin Panel</div>
+            <div class="admin-sub">HydrologiQ System Configuration</div>
+          </div>
+        </div>
+        <button class="admin-close" onclick="closeAdmin()">✕</button>
+      </div>
+
+      <!-- Admin Tabs -->
+      <div class="admin-tabs">
+        <button class="admin-tab active" onclick="switchTab('email', this)">📧 Email Alerts</button>
+        <button class="admin-tab" onclick="switchTab('tank', this)">🪣 Tank Config</button>
+        <button class="admin-tab" onclick="switchTab('system', this)">🖥 System</button>
+      </div>
+
+      <!-- Tab: Email Alerts -->
+      <div class="admin-tab-content" id="tab-email">
+        <div class="admin-section-label">EmailJS Credentials</div>
+        <div class="admin-row">
+          <label>Recipient Email</label>
+          <input type="email" id="recipientEmail" placeholder="you@email.com" class="admin-input"/>
+        </div>
+        <div class="admin-row">
+          <label>Service ID</label>
+          <input type="text" id="ejsServiceId" placeholder="service_xxxxxxx" class="admin-input"/>
+        </div>
+        <div class="admin-row">
+          <label>Template ID</label>
+          <input type="text" id="ejsTemplateId" placeholder="template_xxxxxxx" class="admin-input"/>
+        </div>
+        <div class="admin-row">
+          <label>Public Key</label>
+          <input type="text" id="ejsPublicKey" placeholder="your_public_key" class="admin-input"/>
+        </div>
+
+        <div class="admin-section-label" style="margin-top:20px;">Alert Triggers</div>
+        <div class="admin-toggles">
+          <label class="admin-toggle-row">
+            <div class="toggle-info"><span class="toggle-dot red"></span><span>Tank Empty (0%)</span></div>
+            <div class="toggle-switch"><input type="checkbox" id="notifEmpty" checked/><span class="toggle-track"></span></div>
+          </label>
+          <label class="admin-toggle-row">
+            <div class="toggle-info"><span class="toggle-dot amber"></span><span>Near Empty (≤ 20%)</span></div>
+            <div class="toggle-switch"><input type="checkbox" id="notifNearEmpty" checked/><span class="toggle-track"></span></div>
+          </label>
+          <label class="admin-toggle-row">
+            <div class="toggle-info"><span class="toggle-dot green"></span><span>Tank Full (100%)</span></div>
+            <div class="toggle-switch"><input type="checkbox" id="notifFull" checked/><span class="toggle-track"></span></div>
+          </label>
+          <label class="admin-toggle-row">
+            <div class="toggle-info"><span class="toggle-dot aqua"></span><span>Near Full (≥ 90%)</span></div>
+            <div class="toggle-switch"><input type="checkbox" id="notifNearFull"/><span class="toggle-track"></span></div>
+          </label>
+        </div>
+
+        <div class="admin-btn-row">
+          <button class="admin-btn primary" onclick="saveEmailConfig()">💾 Save Config</button>
+          <button class="admin-btn secondary" onclick="sendTestEmail()">🧪 Test Email</button>
+        </div>
+        <div class="notif-status" id="notifStatus"></div>
+      </div>
+
+      <!-- Tab: Tank Config -->
+      <div class="admin-tab-content hidden" id="tab-tank">
+        <div class="admin-section-label">Tank Parameters</div>
+        <div class="admin-row">
+          <label>Tank Capacity (L)</label>
+          <input type="number" id="tankCapacity" value="1000" min="100" max="10000" class="admin-input small"/>
+        </div>
+        <div class="admin-row">
+          <label>Min Level Threshold (%)</label>
+          <input type="number" id="minLevel" value="50" min="0" max="100" class="admin-input small"/>
+        </div>
+        <div class="admin-row">
+          <label>Max Level Threshold (%)</label>
+          <input type="number" id="maxLevel" value="100" min="0" max="100" class="admin-input small"/>
+        </div>
+        <div class="admin-row">
+          <label>Simulation Duration (s)</label>
+          <input type="number" id="simDurationInput" value="60" min="10" max="300" class="admin-input small"/>
+        </div>
+        <div class="admin-btn-row">
+          <button class="admin-btn primary" onclick="savetankConfig()">💾 Save Tank Config</button>
+        </div>
+        <div class="notif-status" id="tankConfigStatus"></div>
+      </div>
+
+      <!-- Tab: System -->
+      <div class="admin-tab-content hidden" id="tab-system">
+        <div class="admin-section-label">Appearance</div>
+        <div class="admin-row">
+          <label>Interface Theme</label>
+          <div class="theme-choice">
+            <button class="theme-choice-btn" id="btnDark" onclick="setTheme('dark')">🌙 Dark</button>
+            <button class="theme-choice-btn" id="btnLight" onclick="setTheme('light')">☀ Light</button>
+          </div>
+        </div>
+
+        <div class="admin-section-label" style="margin-top:20px;">System Info</div>
+        <div class="info-grid">
+          <div class="info-item"><div class="info-label">Version</div><div class="info-val">v1.0.0</div></div>
+          <div class="info-item"><div class="info-label">Platform</div><div class="info-val">ESP32 / Web</div></div>
+          <div class="info-item"><div class="info-label">Sensor</div><div class="info-val">HC-SR04</div></div>
+          <div class="info-item"><div class="info-label">Protocol</div><div class="info-val">WebSocket</div></div>
+        </div>
+
+        <div class="admin-section-label" style="margin-top:20px;">Data Management</div>
+        <div class="admin-btn-row">
+          <button class="admin-btn danger" onclick="clearAllData()">🗑 Clear All Data</button>
+          <button class="admin-btn secondary" onclick="exportLog()">📥 Export Log</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══ MAIN APP ═══ -->
+  <div class="app" id="app" style="display:none;">
+    <div class="bg-grid"></div>
+    <div class="bg-orb orb1"></div>
+    <div class="bg-orb orb2"></div>
+
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M20 4 C20 4 6 18 6 26 A14 14 0 0 0 34 26 C34 18 20 4 20 4Z" fill="url(#dg)" stroke="#00d4ff" stroke-width="1.5"/>
+            <path d="M20 14 C20 14 12 22 12 26 A8 8 0 0 0 28 26 C28 22 20 14 20 14Z" fill="rgba(0,212,255,0.15)"/>
+            <defs><linearGradient id="dg" x1="20" y1="4" x2="20" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#00d4ff" stop-opacity="0.9"/><stop offset="100%" stop-color="#0047ff" stop-opacity="0.7"/></linearGradient></defs>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <span class="logo-main">HydrologiQ</span>
+          <span class="logo-sub">Smart Water Monitoring System</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="header-btn admin-trigger" onclick="openAdmin()" title="Admin Panel">
+          <span>⚙</span> ADMIN
+        </button>
+        <button class="header-btn theme-trigger" onclick="toggleTheme()" id="themeBtn" title="Toggle Theme">
+          <span id="themeIcon">☀</span> <span id="themeLabel">LIGHT</span>
+        </button>
+        <div class="status-pill"><span class="pulse-dot"></span><span>SYSTEM ONLINE</span></div>
+        <div class="clock" id="liveClock">--:--:--</div>
+      </div>
+    </header>
+
+    <!-- Alert Banner -->
+    <div class="alert-banner" id="alertBanner" style="display:none;">
+      <div class="alert-icon" id="alertIcon">⚠</div>
+      <div class="alert-text" id="alertText">Alert message</div>
+      <button class="alert-dismiss" onclick="dismissAlert()">✕</button>
+    </div>
+
+    <!-- Dashboard -->
+    <main class="dashboard">
+
+      <!-- LEFT: Tank -->
+      <section class="panel tank-panel">
+        <div class="panel-label">TANK STATUS</div>
+        <div class="tank-wrapper">
+          <div class="tank-outer">
+            <div class="tank-markers">
+              <div class="marker" style="bottom:95%"><span>100%</span><div class="marker-line"></div></div>
+              <div class="marker" style="bottom:75%"><span>75%</span><div class="marker-line"></div></div>
+              <div class="marker danger-marker" style="bottom:50%"><span>50%</span><div class="marker-line"></div></div>
+              <div class="marker danger-marker" style="bottom:25%"><span>25%</span><div class="marker-line"></div></div>
+              <div class="marker critical-marker" style="bottom:18%"><span>20%</span><div class="marker-line"></div></div>
+              <div class="marker" style="bottom:2%"><span>0%</span><div class="marker-line"></div></div>
+            </div>
+            <div class="tank-body">
+              <div class="tank-glass"></div>
+              <div class="water-fill" id="waterFill">
+                <div class="wave wave1"></div>
+                <div class="wave wave2"></div>
+                <div class="water-body"></div>
+              </div>
+              <div class="empty-overlay" id="emptyOverlay" style="display:none;">
+                <div class="empty-icon">💧</div>
+                <div class="empty-text">EMPTY</div>
+              </div>
+            </div>
+            <div class="tank-cap"></div>
+            <div class="tank-base"></div>
+            <div class="pipe pipe-in"></div>
+            <div class="pipe pipe-out"></div>
+          </div>
+          <div class="level-readout">
+            <div class="readout-value" id="levelDisplay">80<span>%</span></div>
+            <div class="readout-label">WATER LEVEL</div>
+            <div class="level-bar-wrap">
+              <div class="level-bar-bg"><div class="level-bar-fill" id="levelBarFill" style="width:80%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="status-badge s-normal" id="statusBadge">
+          <div class="badge-icon" id="badgeIcon">≈</div>
+          <div class="badge-text" id="badgeText">NORMAL</div>
+        </div>
+      </section>
+
+      <!-- CENTER: Metrics + Controls -->
+      <section class="panel metrics-panel">
+        <div class="panel-label">LIVE METRICS</div>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-icon">🪣</div>
+            <div class="metric-value" id="volumeVal">800 L</div>
+            <div class="metric-label">Volume</div>
+            <div class="metric-sub" id="volumeSub">of 1000 L capacity</div>
+          </div>
+          <div class="metric-card" id="card-pump">
+            <div class="metric-icon" id="pumpIcon">○</div>
+            <div class="metric-value" id="pumpStatus">OFF</div>
+            <div class="metric-label">Pump Status</div>
+            <div class="metric-sub">Auto-controlled</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">📉</div>
+            <div class="metric-value" id="rateVal">-3%/s</div>
+            <div class="metric-label">Change Rate</div>
+            <div class="metric-sub">Drain / Fill rate</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">⏱</div>
+            <div class="metric-value" id="etaVal">--</div>
+            <div class="metric-label">Est. Time</div>
+            <div class="metric-sub" id="etaSub">To empty / full</div>
+          </div>
+        </div>
+
+        <div class="controls-section">
+          <div class="panel-label" style="margin-top:0;">SIMULATION CONTROLS</div>
+          <div class="slider-wrap">
+            <label class="slider-label">Water Level Override <span id="sliderVal">80%</span></label>
+            <input type="range" id="levelSlider" min="0" max="100" value="80" class="hq-slider"/>
+          </div>
+          <div class="btn-row">
+            <button class="hq-btn btn-start" id="simBtn" onclick="toggleSimulation()">▶ START SIMULATION</button>
+            <button class="hq-btn btn-reset" onclick="resetSimulation()">↺ RESET</button>
+          </div>
+          <div class="sim-progress-wrap">
+            <div class="sim-label">Simulation Progress <span id="simTimeLabel">0 / 60s</span></div>
+            <div class="sim-bar-bg"><div class="sim-bar-fill" id="simBarFill" style="width:0%"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: History + Log -->
+      <section class="panel log-panel">
+        <div class="panel-label">HISTORY & LOG</div>
+        <div class="chart-wrap">
+          <canvas id="historyChart" width="300" height="130"></canvas>
+          <div class="chart-labels"><span>100%</span><span>50%</span><span>0%</span></div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-item"><div class="stat-value" id="statMax">--</div><div class="stat-label">Max</div></div>
+          <div class="stat-item"><div class="stat-value" id="statMin">--</div><div class="stat-label">Min</div></div>
+          <div class="stat-item"><div class="stat-value" id="statAvg">--</div><div class="stat-label">Avg</div></div>
+        </div>
+        <div class="log-section">
+          <div class="log-header">
+            <span class="panel-label" style="margin:0">EVENT LOG</span>
+            <button class="clear-log" onclick="clearLog()">Clear</button>
+          </div>
+          <div class="log-list" id="logList">
+            <div class="log-entry log-info">
+              <span class="log-time">00:00:00</span>
+              <span class="log-msg">🟢 System initialized.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
